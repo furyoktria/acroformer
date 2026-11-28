@@ -10,11 +10,14 @@ e.g. `p02_nama_depan`, `p03_pekerjaan_2` — page prefix guarantees uniqueness.
 
 Usage:
     python acroformer.py input.pdf [-o output.pdf] [--debug-overlay overlay.pdf]
+    python acroformer.py input.pdf --fill values.json [-o filled.pdf]
 
 Requires: PyMuPDF  (pip install pymupdf)
 """
 import argparse
+import difflib
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -517,15 +520,119 @@ def build(src, out, debug_overlay=None, field_map=None):
         print(f"{debug_overlay}: overlay written (red=text, blue=comb, green=checkbox)")
 
 
+# ---------------------------------------------------------------- fill
+
+def has_fields(path):
+    doc = fitz.open(path)
+    try:
+        return any(True for page in doc for _ in page.widgets())
+    finally:
+        doc.close()
+
+
+def check_values(fields, values):
+    """Compare values with the fields of a PDF. Return a list of problems.
+
+    `fields` maps a field name to (type, maxlen). Nothing is written when the
+    list is not empty, so a typo in one name cannot give a half-filled form.
+    """
+    problems = []
+    for name, value in values.items():
+        if name not in fields:
+            near = difflib.get_close_matches(name, fields, n=1)
+            hint = f" (did you mean {near[0]}?)" if near else ""
+            problems.append(f"{name}: no such field{hint}")
+            continue
+        ftype, maxlen = fields[name]
+        if ftype == fitz.PDF_WIDGET_TYPE_CHECKBOX:
+            if not isinstance(value, bool):
+                problems.append(f"{name}: checkbox needs true or false, got {value!r}")
+        elif isinstance(value, bool) or not isinstance(value, (str, int, float)):
+            problems.append(f"{name}: text field needs a string or number, got {value!r}")
+        elif maxlen and len(str(value)) > maxlen:
+            problems.append(f"{name}: {str(value)!r} has {len(str(value))} "
+                            f"characters, the field holds {maxlen}")
+    return problems
+
+
+def fill(src, out, values):
+    """Write `values` ({field name: value}) into the fields of `src`.
+
+    Returns the list of problems. An empty list means `out` was written.
+    """
+    doc = fitz.open(src)
+    fields = {w.field_name: (w.field_type, w.text_maxlen)
+              for page in doc for w in page.widgets()}
+    problems = check_values(fields, values)
+    if problems:
+        doc.close()
+        return problems
+
+    done = 0
+    for page in doc:
+        for w in page.widgets():
+            if w.field_name not in values:
+                continue
+            v = values[w.field_name]
+            if w.field_type == fitz.PDF_WIDGET_TYPE_CHECKBOX:
+                w.field_value = w.on_state() if v else "Off"
+            else:
+                w.field_value = str(v)
+            w.update()
+            done += 1
+
+    # a PDF cannot be saved on top of the file it was opened from
+    tmp = out + ".tmp"
+    doc.save(tmp)
+    doc.close()
+    os.replace(tmp, out)
+    print(f"{out}: {done} of {len(fields)} fields filled")
+    return []
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("input", help="flat PDF form")
-    ap.add_argument("-o", "--output", help="output path (default: <input>_acroform.pdf)")
+    ap.add_argument("input", help="flat PDF form, or a fillable one with --fill")
+    ap.add_argument("-o", "--output", help="output path (default: <input>_acroform.pdf, "
+                                           "or <input>_filled.pdf with --fill)")
     ap.add_argument("--debug-overlay", help="also write a copy with color-coded field outlines")
     ap.add_argument("--map", help="also write a JSON field map (name, page, type, rect)")
+    ap.add_argument("--fill", metavar="VALUES.json",
+                    help="fill the fields from a JSON object {field name: value}. "
+                         "A flat input is converted first")
     args = ap.parse_args()
-    out = args.output or re.sub(r"\.pdf$", "", args.input, flags=re.I) + "_acroform.pdf"
-    build(args.input, out, args.debug_overlay, args.map)
+    stem = re.sub(r"\.pdf$", "", args.input, flags=re.I)
+
+    if not args.fill:
+        build(args.input, args.output or stem + "_acroform.pdf",
+              args.debug_overlay, args.map)
+        return 0
+
+    try:
+        with open(args.fill, encoding="utf-8") as fh:
+            values = json.load(fh)
+    except (OSError, ValueError) as exc:
+        print(f"{args.fill}: cannot read values: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(values, dict):
+        print(f"{args.fill}: expected a JSON object {{field name: value}}", file=sys.stderr)
+        return 2
+
+    out = args.output or stem + "_filled.pdf"
+    src = args.input
+    converted = not has_fields(src)
+    if converted:
+        build(src, out, args.debug_overlay, args.map)
+        src = out
+    problems = fill(src, out, values)
+    if problems:
+        if converted:
+            os.remove(out)  # do not leave an empty form under the "filled" name
+        for p in problems:
+            print(f"error: {p}", file=sys.stderr)
+        print(f"{len(problems)} problem(s). No file was written.", file=sys.stderr)
+        return 2
+    return 0
 
 
 if __name__ == "__main__":

@@ -88,6 +88,37 @@ green = checkbox) so you can check the detection page by page.
 
 Without installing, `python acroformer.py input.pdf` works the same way.
 
+### Filling a form
+
+Put the values in a JSON file, with the field names from `--map`:
+
+```json
+{
+  "p01_nama_lengkap": "Siti Nur'aini Wulandari",
+  "p01_kode_pos": "12730",
+  "p01_reguler": true
+}
+```
+
+```bash
+acroformer form.pdf --fill values.json             # writes form_filled.pdf
+acroformer form.pdf --fill values.json -o out.pdf
+```
+
+The input can be the flat form or a file that is already fillable. A flat form
+is converted first, so one command goes from the printed form to the filled
+one. Checkboxes take `true` or `false`, text fields take a string or a number.
+
+acroformer checks every value before it writes. A name that does not exist
+(with the nearest real name as a hint), a value too long for its boxes, or the
+wrong type stops the run with exit code 2, and no file is written:
+
+```
+error: p01_nama_lengkp: no such field (did you mean p01_nama_lengkap?)
+error: p01_kode_pos: '127301' has 6 characters, the field holds 5
+2 problem(s). No file was written.
+```
+
 ### Filling from code
 
 ```python
@@ -122,6 +153,16 @@ The detector reads the page's vector drawings (`page.get_drawings()`) and text
 
 Tested on a 67-page Indonesian account-opening packet with 667 fields. The
 rules are generic, not tuned to one form.
+
+## Tests
+
+```bash
+python3 tests/e2e.py
+```
+
+One end-to-end run of the command line on the sample form. It reads the result
+back with PyMuPDF and pypdf, and checks that the values are drawn on the page.
+The last run is in [`tests/e2e-report.md`](tests/e2e-report.md).
 
 ## Limitations
 

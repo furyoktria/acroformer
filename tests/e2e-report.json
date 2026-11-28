@@ -1,0 +1,202 @@
+{
+ "when": "2026-11-28 12:47:29 WIB",
+ "pymupdf": "1.26.5",
+ "result": "PASS",
+ "checks": [
+  {
+   "check": "flat form + values: exit code 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "default output name is <input>_filled.pdf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "the flat source file is not changed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "all 20 fields of the sample form are present",
+   "ok": true,
+   "detail": "20"
+  },
+  {
+   "check": "read back p01_nama_lengkap",
+   "ok": true,
+   "detail": "\"Siti Nur'aini Wulandari\""
+  },
+  {
+   "check": "read back p01_tempat_tanggal_lahir_dd",
+   "ok": true,
+   "detail": "'07'"
+  },
+  {
+   "check": "read back p01_tempat_tanggal_lahir_mm",
+   "ok": true,
+   "detail": "'11'"
+  },
+  {
+   "check": "read back p01_tempat_tanggal_lahir_yyyy",
+   "ok": true,
+   "detail": "'1991'"
+  },
+  {
+   "check": "read back p01_kode_pos",
+   "ok": true,
+   "detail": "'12730'"
+  },
+  {
+   "check": "read back p01_pekerjaan",
+   "ok": true,
+   "detail": "'Apoteker'"
+  },
+  {
+   "check": "read back p01_alamat",
+   "ok": true,
+   "detail": "'Jl. Kebon Jeruk Raya No. 27, RT 004/RW 011'"
+  },
+  {
+   "check": "read back p01_alamat_2",
+   "ok": true,
+   "detail": "'Jakarta Barat'"
+  },
+  {
+   "check": "read back p01_reguler",
+   "ok": true,
+   "detail": "'Yes'"
+  },
+  {
+   "check": "read back p01_keluarga",
+   "ok": true,
+   "detail": "'Off'"
+  },
+  {
+   "check": "read back p01_lainnya",
+   "ok": true,
+   "detail": "'Yes'"
+  },
+  {
+   "check": "read back p01_lainnya_2",
+   "ok": true,
+   "detail": "'Yayasan'"
+  },
+  {
+   "check": "fields with no value stay empty",
+   "ok": true,
+   "detail": "{}"
+  },
+  {
+   "check": "p01_nama_lengkap is drawn on the page",
+   "ok": true,
+   "detail": "dark pixels 912 -> 1363"
+  },
+  {
+   "check": "p01_kode_pos is drawn on the page",
+   "ok": true,
+   "detail": "dark pixels 250 -> 381"
+  },
+  {
+   "check": "p01_reguler is drawn on the page",
+   "ok": true,
+   "detail": "dark pixels 94 -> 139"
+  },
+  {
+   "check": "a checkbox set to false stays blank on the page",
+   "ok": true,
+   "detail": "dark pixels 78 -> 78"
+  },
+  {
+   "check": "pypdf reads the same text value",
+   "ok": true,
+   "detail": "Siti Nur'aini Wulandari"
+  },
+  {
+   "check": "pypdf reads the checked box as on",
+   "ok": true,
+   "detail": "/Yes"
+  },
+  {
+   "check": "fillable input, output on top of the input: exit code 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "the box is now off",
+   "ok": true,
+   "detail": "Off"
+  },
+  {
+   "check": "the text is replaced",
+   "ok": true,
+   "detail": "Dosen"
+  },
+  {
+   "check": "values from the first run are kept",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "no temporary file is left",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "bad values: exit code 2",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "check": "bad values: no output file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "typo gets a suggestion",
+   "ok": true,
+   "detail": "error: p01_nama_lengkp: no such field (did you mean p01_nama_lengkap?)"
+  },
+  {
+   "check": "too-long comb value is reported",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "string in a checkbox is reported",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "boolean in a text field is reported",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "all 4 problems are in one run",
+   "ok": true,
+   "detail": "['4 problem(s). No file was written.']"
+  },
+  {
+   "check": "bad values on a fillable input leave that file as it was",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "values file that is not an object: exit code 2, no file",
+   "ok": true,
+   "detail": "expected a JSON object {field name: value}"
+  },
+  {
+   "check": "values file with broken JSON: exit code 2, no traceback",
+   "ok": true,
+   "detail": "cannot read values: Expecting property name enclosed in double quotes: line 1 co"
+  },
+  {
+   "check": "without --fill: writes <input>_acroform.pdf with 20 empty fields",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 *_acroform.pdf
+*_filled.pdf
 .DS_Store
 *.egg-info/
 build/
