@@ -17,7 +17,7 @@ pdftk).
 ## Install
 
 ```bash
-pip install git+https://github.com/furyoktria/acroformer
+pip install acroformer
 ```
 
 Python 3.9 or newer. PyMuPDF is installed with it.
