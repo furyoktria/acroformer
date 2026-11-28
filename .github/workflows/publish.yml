@@ -1,0 +1,43 @@
+# Publishes the package to PyPI when a GitHub release is published.
+# It uses PyPI trusted publishing, so the repo holds no token.
+# One-time setup on pypi.org: add a trusted publisher with
+#   owner furyoktria, repository acroformer, workflow publish.yml, environment pypi
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine pypdf
+      - run: python -m build
+      - run: python -m twine check dist/*
+      - name: Install the wheel and run the end-to-end test
+        run: |
+          python -m pip install dist/*.whl
+          python tests/e2e.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -22,7 +22,10 @@ import re
 import sys
 import unicodedata
 
-import fitz
+try:
+    import pymupdf as fitz      # the name PyMuPDF uses from 1.24.3
+except ImportError:             # older PyMuPDF
+    import fitz
 
 
 # ---------------------------------------------------------------- helpers

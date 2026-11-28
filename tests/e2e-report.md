@@ -1,6 +1,6 @@
 # E2E report
 
-- When: 2026-11-28 12:47:29 WIB
+- When: 2026-11-28 13:14:52 WIB
 - PyMuPDF: 1.26.5
 - Result: PASS (39/39 checks)
 - Page as a viewer draws it: [e2e-filled-page1.png](e2e-filled-page1.png)

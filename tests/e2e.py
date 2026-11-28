@@ -10,7 +10,10 @@ Usage: python3 tests/e2e.py
 """
 import json, os, shutil, subprocess, sys, tempfile, time
 
-import fitz
+try:
+    import pymupdf as fitz
+except ImportError:
+    import fitz
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
